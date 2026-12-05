@@ -21,10 +21,12 @@ const task = new awsx.ecs.TaskDefinition("task", {
       return {
         props: {
           ...args.props,
-          containerDefinitions: args.props.containerDefinitions.map((container: { name: string }) =>
-            container.name === "app"
-              ? { ...container, environment: [{ name: "TRANSFORMED", value: "true" }] }
-              : container,
+          containerDefinitions: pulumi.output(args.props.containerDefinitions).apply((definitions: { name: string }[]) =>
+            definitions.map(container =>
+              container.name === "app"
+                ? { ...container, environment: [{ name: "TRANSFORMED", value: "true" }] }
+                : container,
+            ),
           ),
         },
         opts: args.opts,
