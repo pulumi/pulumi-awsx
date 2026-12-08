@@ -6,7 +6,11 @@ status: draft
 
 ## Rule
 
-Prefer sensible defaults when AWSX can provide or calculate useful behavior
+> This rule covers maintaining defaults on existing `awsx/**` components. For
+> general default and security-posture design on new `awsx-next/**` components,
+> use `component-abstractions`.
+
+Prefer sensible defaults when `awsx/**` can provide or calculate useful behavior
 without blocking full customization. Defaults should reduce boilerplate while
 leaving an explicit override path.
 

@@ -115,8 +115,10 @@ pt.Preview(t, optpreview.ExpectNoChanges())
   runs no-diff preview, update, refresh, or provider-upgrade checks.
 - Local acceptance runs should be targeted and credential-aware. Do not use the
   full examples suite as the default local loop.
-- Do not use `examples_legacy/**` as proof for modern `awsx/**` behavior unless
-  the change explicitly targets the legacy surface.
+- `awsx-next` acceptance examples under `examples/**` consume the normal local
+  AWSX SDKs, not `pulumi package add` against `awsx-next`.
+- Do not use `examples_legacy/**` as proof for `awsx/**` or `awsx-next/**`
+  behavior unless the change explicitly targets the legacy surface.
 
 ## Hand Off When
 

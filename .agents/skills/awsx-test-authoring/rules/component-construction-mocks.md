@@ -141,6 +141,18 @@ it("creates repository children with expected names and inputs", async () => {
   provider without region, explicit `region` plus provider region, nested child
   region fields, invokes using the wrong provider, and existing uneven behavior
   that must be preserved until compatibility review says otherwise.
+- For `awsx-next/**`, treat preview-unknown tests as a first-class pattern. See
+  `awsx-next/tests/ecs/taskDefinition.preview.test.ts` and
+  `awsx-next/tests/ecs/fargate/serviceLoadBalancer.preview.test.ts` for testing deferred
+  reads, known-versus-unknown input readiness, and synchronous declaration of
+  routing, ingress, and IAM resources.
+- For `awsx-next/**` components that combine `@pulumi/aws` and
+  `@pulumi/aws-native`, assert provider tokens, account/region alignment, and
+  invokes explicitly; mocked construction does not prove deployed provider
+  behavior.
+- Mock tests can prove manual override or escape branches wire complete
+  configuration without readiness cycles, but real engine/deployment evidence is
+  still required to prove initial creation succeeds.
 
 ## Hand Off When
 

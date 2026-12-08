@@ -6,8 +6,10 @@ status: draft
 
 ## Rule
 
-Treat changes under `provider/pkg/schemagen/**` as public-surface risk until a
-schema-level comparison and generated SDK diff prove the impact.
+Treat changes under `provider/pkg/schemagen/**` and public component
+args/outputs/types under `awsx-next/src/**` (inferred and merged into the
+combined AWSX schema via `provider/pkg/schemagen/next.go`) as public-surface
+risk until a schema-level comparison and generated SDK diff prove the impact.
 
 Input/output renames, removed resources/functions/types/properties, type
 changes, optional-to-required changes, enum or allowed-value changes, token
@@ -194,4 +196,6 @@ Breaking:
 ## Hand Off When
 
 Use `$awsx-test-authoring` if schema behavior needs a regression test. Use
-`$awsx-component-design` if the schema shape itself needs redesign.
+`component-abstractions` and `awsx-next/AGENTS.md` for `awsx-next/**`, or
+`$awsx-component-design` for existing `awsx/**`, if the schema shape itself
+needs redesign.

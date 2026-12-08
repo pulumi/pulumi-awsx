@@ -64,7 +64,9 @@ Pair the upgrade test with cheaper direct proof when needed:
 - Local harness files: `provider/provider_test.go` and
   `provider/provider_nodejs_test.go`.
 - Existing recorded scenarios live under
-  `provider/testdata/recorded/TestProviderUpgrade/**`.
+  `provider/testdata/recorded/TestProviderUpgrade/**`. They cover existing
+  `awsx/**` components and do not imply `awsx-next/**` coverage unless dedicated
+  upgrade cases exist.
 - The current helper is intentionally narrow: it calls provider-upgrade preview
   and asserts no replacements. That is not full refresh/update/state round-trip
   proof, and it may not catch every create, delete, or changed-input risk unless

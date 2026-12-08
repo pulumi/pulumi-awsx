@@ -6,7 +6,12 @@ status: draft
 
 ## Rule
 
-Use generated `schema.<Component>Args` shapes for modern `awsx/**` components.
+> For new components in `awsx-next/**`, use `component-abstractions` and
+> `awsx-next/AGENTS.md` instead. This rule applies to existing schema-generated
+> `awsx/**` components.
+
+Use generated `schema.<Component>Args` shapes for existing schema-generated
+`awsx/**` components.
 Design public args as the component entrypoint: schema-friendly, composable from
 Pulumi values, and named around the AWS service capability the user is
 configuring.
@@ -183,8 +188,9 @@ new Example("x", {
   candidate when the old shape is valid but lacks AWSX-owned resolution
   behavior. Do not use this as a default preference; compare it against other
   designs and the long-term cost of supporting both surfaces.
-- Do not add a blanket "no unions" rule here. AWSX schema-backed components can
-  support union-shaped public surface when the schema supports it.
+- Do not add a blanket "no unions" rule here. Existing `awsx/**` components can
+  support union-shaped public surface when the Go-generated schema supports it.
+  (Source-based `awsx-next/**` components avoid unions per `component-abstractions`.)
 - Nesting can be appropriate for real child concepts such as `listener`,
   `defaultTargetGroup`, `natGateways`, or `lifecyclePolicy`. Avoid nesting that
   only mirrors implementation structure.
