@@ -1,6 +1,6 @@
 ---
 name: awsx-aws-service-validation
-description: Validate AWS service facts for pulumi-awsx changes. Use when an AWSX design, implementation, test, or review depends on AWS API behavior, CloudFormation resource support, service constraints, regional availability, documented best practices, or disagreement between AWS docs and the installed @pulumi/aws surface.
+description: Validate AWS service facts for pulumi-awsx changes. Use when an AWSX design, implementation, test, or review depends on AWS API behavior, CloudFormation resource support, service constraints, regional availability, documented best practices, or disagreement between AWS docs and the installed @pulumi/aws or @pulumi/aws-native surface. Applies to both awsx/** maintenance and awsx-next/** components.
 ---
 
 # AWSX AWS Service Validation
@@ -9,7 +9,9 @@ Use this skill when an AWSX change depends on an AWS service fact. This skill is
 for evidence gathering, not for deciding whether AWSX should add a new
 abstraction.
 
-For component shape, use `$awsx-component-design`. For compatibility risk, use
+For new components in `awsx-next/**`, use `component-abstractions` and
+`awsx-next/AGENTS.md` for component shape. For existing `awsx/**` component
+maintenance, use `awsx-component-design`. For compatibility risk, use
 `$awsx-breaking-change-evaluation`. For proof strategy, use
 `$awsx-test-authoring`.
 
@@ -17,8 +19,9 @@ For component shape, use `$awsx-component-design`. For compatibility risk, use
 
 Use the narrowest authoritative source that can prove the claim:
 
-1. Installed `@pulumi/aws` schema, SDK types, generated docs, and provider
-   behavior for what AWSX can currently express through Pulumi.
+1. Installed provider schema, SDK types, generated docs, and behavior for what
+   the component can currently express through Pulumi. Inspect `@pulumi/aws`
+   or `@pulumi/aws-native` according to the implementation's actual imports.
 2. AWS documentation MCP tools or official AWS documentation for service
    behavior, API constraints, CloudFormation support, regional availability,
    examples, and best practices.
@@ -27,7 +30,7 @@ Use the narrowest authoritative source that can prove the claim:
 4. Live AWS acceptance evidence when docs/schema are insufficient, ambiguous, or
    contradicted by observed behavior.
 
-AWS docs describe what the service can do. The installed `@pulumi/aws` surface
+AWS docs describe what the service can do. The installed provider surface
 defines what AWSX can express without provider changes or escape hatches. Do not
 let AWS docs override AWSX compatibility constraints or the currently installed
 provider surface.
@@ -38,11 +41,13 @@ only as a last-resort hint that must be verified against Pulumi or AWS sources.
 
 ## Local Provider Surface
 
-Use local, installed Pulumi sources before reasoning from memory:
+Use local, installed Pulumi sources before reasoning from memory. Run these
+commands from the repository root, selecting the package being changed:
 
 ```shell
-# Use the same AWS provider version this checkout builds against.
-aws_version=$(node -p 'require("./awsx/package.json").dependencies["@pulumi/aws"]')
+# For existing AWSX maintenance, set component_dir=awsx instead.
+component_dir=awsx-next
+aws_version=$(node -p "require('./${component_dir}/package.json').dependencies['@pulumi/aws']")
 
 # Discover resources and functions in an AWS module.
 pulumi package info "aws@${aws_version}" --module s3
@@ -54,11 +59,33 @@ pulumi package info "aws@${aws_version}" --module s3 --resource Bucket
 pulumi package info "aws@${aws_version}" --module ecr --function getAuthorizationToken
 
 # Inspect TypeScript definitions when implementation code imports @pulumi/aws.
-rg -n "interface BucketArgs|class Bucket" awsx/node_modules/@pulumi/aws/s3/bucket.d.ts
+rg -n "interface BucketArgs|class Bucket" "${component_dir}/node_modules/@pulumi/aws/s3/bucket.d.ts"
+
+# Next's TaskDefinition uses AWS Native ECS, not aws.ecs.TaskDefinition.
+native_version=$(node -p "require('./awsx-next/package.json').dependencies['@pulumi/aws-native']")
+pulumi package info "aws-native@${native_version}" --module ecs --resource TaskDefinition
+rg -n "interface TaskDefinitionArgs|class TaskDefinition" awsx-next/node_modules/@pulumi/aws-native/ecs/taskDefinition.d.ts
 ```
 
-Also inspect the AWSX schema and generated implementation types when the claim
-crosses the AWSX public surface:
+Install the selected package's dependencies if its SDK files are absent. Resolve
+versions from the installed package or lockfile if the manifest contains a range;
+do not silently inspect the latest provider instead.
+
+For `awsx-next/**`, inspect its hand-authored public interfaces and inferred
+schema, following `awsx-next/AGENTS.md`:
+
+```shell
+pulumi package get-schema ./awsx-next
+```
+
+Check each provider separately when a component combines AWS and AWS Native.
+CloudFormation support is relevant to Native, but does not by itself prove that
+the pinned Native provider exposes a property. Check region/account alignment
+and the actual provider used by resources and invokes. Next's task `region`
+input does not override AWS Native provider configuration.
+
+For existing `awsx/**`, also inspect the generated schema and implementation
+types when the claim crosses the public surface:
 
 ```shell
 rg -n "awsx:ecr:Repository|RepositoryArgs" provider/cmd/pulumi-resource-awsx/schema.json awsx/schema-types.ts
@@ -79,23 +106,9 @@ Choose the AWS source that matches the claim:
 
 ## Using AWS MCP
 
-If the AWS Documentation MCP server or similarly named AWS documentation MCP
-tools are available, prefer them over broad web search for AWS service facts:
-
-- Search AWS docs for the service, resource, property, API, or error.
-- Read the authoritative documentation page before relying on a snippet.
-- Record the source used in the final answer, PR note, or review comment.
-
-When working in an environment with MCP introspection, check the available MCP
-servers/tools first. Useful AWS tool names may look like
-`aws_documentation___search_documentation`,
-`aws_documentation___read_documentation`,
-`aws_documentation___read_sections`, or
-`aws_documentation___recommend`; exact names depend on the configured client.
-
-If AWS documentation MCP tools are unavailable, use official AWS documentation
-and the local installed `@pulumi/aws` surface instead. Do not block the task
-solely because the MCP server is not configured.
+Use the AWS documentation MCP to verify AWS service facts. Cite the AWS
+documentation URLs that support your conclusions. If the MCP is unavailable,
+use official AWS documentation directly and note the limitation.
 
 ## Check
 
@@ -106,19 +119,20 @@ solely because the MCP server is not configured.
   requirement set for the resource cluster in scope, then validate each
   required resource, setting, default, and relationship. Do not stop after
   proving only the property or constraint named by the issue.
-- Compare the AWS claim with the installed `@pulumi/aws` resource args, invoke
+- Compare the AWS claim with the installed provider's resource args, invoke
   args, return types, and generated docs when relevant.
-- If AWS docs and `@pulumi/aws` disagree, classify the disagreement:
+- If AWS docs and the installed provider disagree, classify the disagreement:
   documentation drift, provider lag, AWSX schema limitation, or genuine design
   choice.
 - Act on the disagreement:
   - Documentation drift: prefer the installed provider surface for AWSX code and
     cite the AWS documentation uncertainty.
   - Provider lag: do not expose the feature through AWSX unless the provider
-    supports it, the change also upgrades `@pulumi/aws`, or a maintainer accepts
-    an explicit escape hatch.
-  - AWSX schema limitation: hand off to `$awsx-component-design` and
-    `$awsx-breaking-change-evaluation` before changing schema shape.
+    supports it, the change also upgrades the relevant provider, or a maintainer
+    accepts an explicit escape hatch.
+  - AWSX schema limitation: check `awsx-next/AGENTS.md` for Next inference, or
+    `awsx-component-design` for existing AWSX schema generation. Use
+    `awsx-breaking-change-evaluation` before changing public schema shape.
   - Design choice: document why AWSX intentionally differs from the raw provider
     or AWS service surface.
 - If the claim affects existing users, hand off to
@@ -131,12 +145,12 @@ solely because the MCP server is not configured.
 ```text
 Safe source-backed design:
 - AWS docs say the API property is supported.
-- Installed @pulumi/aws exposes the matching resource argument.
+- The installed provider used by the component exposes the matching argument.
 - Existing AWSX component shape can pass the value without changing existing
   behavior.
 
 Needs escalation:
-- AWS docs show a service feature, but installed @pulumi/aws does not expose it.
+- AWS docs show a feature, but the installed provider used by the component does not expose it.
 - AWS docs and provider schema use different names or shapes.
 - The feature is region-limited and AWSX would need to encode region behavior.
 - The correct behavior depends on AWS accepting a cross-resource integration.
@@ -150,7 +164,8 @@ Not enough evidence:
 
 ## Hand Off When
 
-Use `$awsx-component-design` after the AWS fact is known and the question becomes
-how to expose it in AWSX. Use `$awsx-breaking-change-evaluation` when the fact
+After the AWS fact is known, use `component-abstractions` and
+`awsx-next/AGENTS.md` for new Next components, or `awsx-component-design` for
+existing AWSX maintenance. Use `$awsx-breaking-change-evaluation` when the fact
 changes existing behavior or public surface. Use `$awsx-test-authoring` when the
 fact requires mock, schema, provider-upgrade, or live AWS proof.

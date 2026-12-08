@@ -26,3 +26,9 @@ releaseVerification:
     dotnet: examples/cloudtrail/dotnet
     go: examples/cloudtrail/go
 useJavaPackageGenSdk: false
+openinspect:
+    settings:
+        mcpServers:
+            aws-knowledge:
+                type: remote
+                url: https://knowledge-mcp.global.api.aws

@@ -1,4 +1,10 @@
 {
+  "mcpServers": {
+    "aws-knowledge": {
+      "type": "remote",
+      "url": "https://knowledge-mcp.global.api.aws"
+    }
+  },
   "pathPrepend": [
     "~/.local/share/mise/shims"
   ]
