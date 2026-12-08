@@ -5,8 +5,10 @@ does not belong here.
 
 Use the focused skills for detailed guidance:
 
-- `.agents/skills/awsx-component-design/SKILL.md` for modern `awsx/**`
-  component shape.
+- `component-abstractions` and `awsx-next/AGENTS.md` for new `awsx-next/**`
+  component design and source-based schema boundaries.
+- `.agents/skills/awsx-component-design/SKILL.md` for existing `awsx/**`
+  component maintenance.
 - `.agents/skills/awsx-breaking-change-evaluation/SKILL.md` for schema,
   generated SDK, identity, default, provider/region, or upgrade compatibility
   risk.

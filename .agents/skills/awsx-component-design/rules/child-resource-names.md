@@ -65,7 +65,7 @@ this.registerOutputs({
   for secondary children.
 - A child name that looks cosmetically odd may still be compatibility-sensitive
   once released.
-- Do not use `awsx-classic/**` naming as the default model for modern `awsx/**`
+- Do not use `awsx-classic/**` naming as the default model for existing `awsx/**`
   code unless the change explicitly preserves legacy compatibility.
 
 ## Hand Off When

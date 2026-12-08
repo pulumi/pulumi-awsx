@@ -10,7 +10,7 @@ Let providers and other resource options flow through component parentage unless
 a child needs a different provider explicitly. Preserve caller options when
 adding component aliases or default options.
 
-For new component behavior, when a component has `args.region`, pass it to every
+For changes to `awsx/**` component behavior, when a component has `args.region`, pass it to every
 child resource that accepts region. For existing shipped components, treat new
 region propagation as a compatibility-sensitive behavior change unless the
 change is already scoped to fix region behavior.
@@ -84,7 +84,7 @@ this.registerOutputs({
 - Prefer `pulumi.mergeOptions` for new option composition so caller options are
   preserved.
 - Alias examples must point at real historical names or types, such as the
-  legacy `awsx:x:*` aliases used by modern AWSX components. Do not add an alias
+  legacy `awsx:x:*` aliases used by `awsx/**` components. Do not add an alias
   to the current type as a placeholder.
 - `awsx/ecr/registryImage.ts` is a narrow case where Docker resources use an
   explicit provider. Do not generalize that pattern to ordinary AWS children.

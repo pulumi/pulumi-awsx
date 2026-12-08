@@ -1,4 +1,4 @@
 interface:
   display_name: "AWSX Component Design"
-  short_description: "Design modern AWSX component shape"
-  default_prompt: "Use $awsx-component-design to review the shape of a modern AWSX component."
+  short_description: "Maintain existing awsx/** component shape"
+  default_prompt: "Use $awsx-component-design to review or modify the shape of an existing awsx/** component."

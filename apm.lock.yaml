@@ -1,15 +1,36 @@
 lockfile_version: '1'
-generated_at: '2026-10-27T15:58:07.416847+00:00'
+generated_at: '2026-12-08T13:19:22.799484+00:00'
 apm_version: 0.35.0
 dependencies:
 - repo_url: pulumi-labs/provider-agent-skills
+  name: pulumi-component-provider
+  host: github.com
+  resolved_commit: 58e86c7c7e629fd2d6e61dfcbbbbb2de40ab5862
+  resolved_ref: v0.5.0
+  version: 0.1.0
+  virtual_path: packages/component
+  is_virtual: true
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/component-abstractions
+  - .agents/skills/component-abstractions/SKILL.md
+  - .claude/skills/component-abstractions
+  - .claude/skills/component-abstractions/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/component-abstractions/SKILL.md: sha256:1985c53c5824f1913b4aac7b0f9bda8fc48bbec7eea4d121a40901472fba1eb7
+    .claude/skills/component-abstractions/SKILL.md: sha256:1985c53c5824f1913b4aac7b0f9bda8fc48bbec7eea4d121a40901472fba1eb7
+  content_hash: sha256:ef2175ad8ccbc911c1be066ea6155e21c2558e28abfcd24c0e23664cd0107764
+  declared_license: Apache-2.0
+- repo_url: pulumi-labs/provider-agent-skills
   name: pulumi-provider-core
   host: github.com
-  resolved_commit: 3f45b8c15c7d2c9acf006f3d3f3ca593a6e79d32
-  resolved_ref: v0.4.0
+  resolved_commit: 58e86c7c7e629fd2d6e61dfcbbbbb2de40ab5862
+  resolved_ref: v0.5.0
   version: 0.1.0
   virtual_path: packages/core
   is_virtual: true
+  depth: 2
+  resolved_by: pulumi-labs/provider-agent-skills
   package_type: skill_bundle
   deployed_files:
   - .agents/skills/adopt-provider-agent-skills
@@ -136,6 +157,24 @@ deployments:
   - pulumi-labs/provider-agent-skills/packages/core
   active_owner: pulumi-labs/provider-agent-skills/packages/core
   content_hash: sha256:1d474dd48670f67027cde3e0f88e316aed328699cced20d53991de069ab69757
+- kind: project-relative
+  target: claude
+  value: .claude/skills/component-abstractions
+  runtime: null
+  scope: project
+  owners:
+  - pulumi-labs/provider-agent-skills/packages/component
+  active_owner: pulumi-labs/provider-agent-skills/packages/component
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/component-abstractions/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - pulumi-labs/provider-agent-skills/packages/component
+  active_owner: pulumi-labs/provider-agent-skills/packages/component
+  content_hash: sha256:1985c53c5824f1913b4aac7b0f9bda8fc48bbec7eea4d121a40901472fba1eb7
 - kind: project-relative
   target: claude
   value: .claude/skills/stage-pulumi-provider-repro
@@ -298,6 +337,24 @@ deployments:
   - pulumi-labs/provider-agent-skills/packages/core
   active_owner: pulumi-labs/provider-agent-skills/packages/core
   content_hash: sha256:1d474dd48670f67027cde3e0f88e316aed328699cced20d53991de069ab69757
+- kind: project-relative
+  target: codex
+  value: .agents/skills/component-abstractions
+  runtime: null
+  scope: project
+  owners:
+  - pulumi-labs/provider-agent-skills/packages/component
+  active_owner: pulumi-labs/provider-agent-skills/packages/component
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/component-abstractions/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - pulumi-labs/provider-agent-skills/packages/component
+  active_owner: pulumi-labs/provider-agent-skills/packages/component
+  content_hash: sha256:1985c53c5824f1913b4aac7b0f9bda8fc48bbec7eea4d121a40901472fba1eb7
 - kind: project-relative
   target: codex
   value: .agents/skills/stage-pulumi-provider-repro

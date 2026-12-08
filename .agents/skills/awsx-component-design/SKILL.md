@@ -1,6 +1,6 @@
 ---
 name: awsx-component-design
-description: Tactical AWSX component-shape guidance for modern pulumi-awsx components. Use when a change is already in scope and Codex needs to design or review args, outputs, child resource ownership, child exposure, naming, provider/options/region propagation, defaults, registerOutputs behavior, or other AWSX component contract details.
+description: Tactical maintenance guidance for existing schema-generated awsx/** components in pulumi-awsx. Routes new awsx-next/** component design to component-abstractions and awsx-next/AGENTS.md. Use when modifying existing awsx/** args, outputs, child resource ownership, child exposure, naming, provider/options/region propagation, defaults, or registerOutputs.
 ---
 
 # AWSX Component Design
@@ -8,21 +8,29 @@ description: Tactical AWSX component-shape guidance for modern pulumi-awsx compo
 Use this skill after the change is already considered in scope for AWSX. Do not
 use it to decide whether AWSX should add a new abstraction.
 
-This skill is an index of focused component-shape rules. Load only the rule files
-that match the work in front of you.
+## Route By Architecture
+
+- **All new components belong in `awsx-next/**`:** Do not use the `awsx/**` rule
+  files below for `awsx-next/**` work. Use `component-abstractions` for general
+  component design and `awsx-next/AGENTS.md` for source-based plugin exports,
+  schema inference, and multi-provider destination rules.
+- **Existing `awsx/**` maintenance only:** Use the rule files below when
+  maintaining existing schema-generated components under `awsx/**`. Existing
+  `awsx/**` components preserve released generated-schema shapes, pass-through
+  args, and exposed child resources for backwards compatibility even where they
+  differ from `component-abstractions`.
 
 For implementation command flow, generated-file boundaries, and source
 locations, use `AGENTS.md`. For tests, use `$awsx-test-authoring`. For
 compatibility review, use `$awsx-breaking-change-evaluation`. For AWS service
 facts, use `$awsx-aws-service-validation`.
 
-## Rule Index
+## Rule Index (Existing `awsx/**` Only)
 
-- `rules/args-component-contract.md`: public args, schema-safe shapes,
-  intentional component semantics, `Input<T>`-friendly values, callbacks, flat
-  structures, and duplicate knobs.
-- `rules/outputs-and-exposed-children.md`: public outputs, exposed child
-  resources, private helper resources, and `registerOutputs`.
+- `rules/args-component-contract.md`: generated `schema.<Component>Args`
+  contracts, pass-through preservation, schema-safe shapes, and duplicate knobs.
+- `rules/outputs-and-exposed-children.md`: existing generated output contracts,
+  exposed child resources, private helper resources, and `registerOutputs`.
 - `rules/conditional-children.md`: optional child resources, skip/create/adopt
   controls, and conditional outputs.
 - `rules/child-resource-ownership.md`: child parents, helper parent parameters,
@@ -35,9 +43,13 @@ facts, use `$awsx-aws-service-validation`.
 
 ## How To Use
 
-1. Identify which part of the component contract is changing.
-2. Read the matching rule file before designing or reviewing the code.
-3. Validate the proposed shape against nearby AWSX components, the installed
+1. Confirm whether the work is in `awsx-next/**` or existing `awsx/**`. If it is
+   a new component or `awsx-next/**` work, stop using these rules and switch to
+   `component-abstractions` + `awsx-next/AGENTS.md`.
+2. For existing `awsx/**` maintenance, identify which part of the component
+   contract is changing and read the matching rule file before designing or
+   reviewing the code.
+3. Validate the proposed shape against nearby `awsx/**` components, the installed
    `@pulumi/aws` resource surface, and AWS docs when the design depends on
    service behavior. Use `$awsx-aws-service-validation` when the service fact is
    not already proven.
@@ -49,8 +61,9 @@ facts, use `$awsx-aws-service-validation`.
 
 ## Stop Early
 
-Stop before editing or finalizing the design if:
+Stop before editing or finalizing an existing `awsx/**` design if:
 
+- the change is actually a new component that belongs in `awsx-next/**`;
 - the component shape needs a new public arg that is not schema-friendly;
 - the same behavior would be configurable in more than one place;
 - a child resource would be renamed, reparented, or newly exposed;

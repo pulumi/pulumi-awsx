@@ -6,11 +6,16 @@ status: draft
 
 ## Rule
 
-Expose outputs users need to compose with other resources. Expose child resource
-objects only when users reasonably need the resource object, its ID/ARN/name, or
-direct dependency relationships.
+> For new components in `awsx-next/**`, follow `component-abstractions` (prefer
+> intentional identifier outputs unless a child resource object is specifically
+> needed). This rule applies to existing schema-generated `awsx/**` components.
 
-Assign public properties before calling `registerOutputs`. New component
+Expose outputs users need to compose with other resources. Preserve existing
+exposed child resource objects on `awsx/**` components for compatibility; expose
+new child objects only when users reasonably need the resource object, its
+ID/ARN/name, or direct dependency relationships.
+
+Assign public properties before calling `registerOutputs`. Component
 constructors should call `registerOutputs`; existing omissions should be fixed
 when touching the constructor or output-publishing path.
 
@@ -78,9 +83,9 @@ this.registerOutputs({
   `@pulumi/aws` resources.
 - Helper resources created only to wire the component should usually remain
   private.
-- A missing `registerOutputs` is a design issue for new components or changes
-  that touch constructor/output-publishing behavior. Existing omissions outside
-  the touched path can be handled by a separate cleanup.
+- A missing `registerOutputs` is a design issue when changes touch constructor
+  or output-publishing behavior. Existing omissions outside the touched path can
+  be handled by a separate cleanup.
 
 ## Hand Off When
 

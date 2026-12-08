@@ -1,5 +1,10 @@
 # AWSX Next
 
+For general component API design, defaults, sensitive inputs, and lifecycle
+behavior, use `component-abstractions`. Do not use
+`.agents/skills/awsx-component-design/`, which is scoped to maintaining
+existing schema-generated `awsx/**` components.
+
 ## Source-based package exports
 
 This directory implements a Pulumi source-based plugin, not a consumer-facing
@@ -58,3 +63,13 @@ resource is the low-level transform boundary.
 The referenced `DeploymentFailureAction` enum is included without an entrypoint
 re-export. The internal `DeploymentStrategy` enum is not a component input or
 output and is not required in the schema.
+
+## Multi-provider destination alignment
+
+When a component combines `@pulumi/aws` and `@pulumi/aws-native` (such as
+`TaskDefinition`), an AWS `region` input does not override `@pulumi/aws-native`'s
+provider configuration. Establish which account and region each provider targets
+and validate that they match (for example, `validateTaskProviders` in
+`awsx-next/src/ecs/taskDefinition.ts`), throwing an actionable
+`pulumi.InputPropertyError` when they diverge rather than letting the providers
+deploy across mismatched destinations.
