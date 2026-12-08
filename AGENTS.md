@@ -16,13 +16,6 @@ Pulumi AWSX provider/component library. TypeScript implementations live in `awsx
 - `.agents/skills/component-abstractions/SKILL.md` - APM-managed general
   Pulumi component abstraction design guidelines for new `awsx-next/**`
   components.
-- `.agents/skills/awsx-issue-planning/SKILL.md` - pre-implementation planning
-  for nontrivial AWSX issues where scope, API shape, compatibility, or spec
-  needs are unsettled.
-- `.agents/skills/awsx-start-issue-planning-session/SKILL.md` - manual-only
-  starter for planning an issue in a fresh session and stopping before edits.
-- `.agents/skills/awsx-implement-approved-plan/SKILL.md` - manual-only launcher
-  for implementing an already reviewed AWSX plan.
 - `.agents/skills/awsx-component-design/SKILL.md` - tactical maintenance
   workflow for existing `awsx/**` component shape (routes new `awsx-next/**`
   components to `component-abstractions` and `awsx-next/AGENTS.md`).
@@ -32,9 +25,8 @@ Pulumi AWSX provider/component library. TypeScript implementations live in `awsx
   guidance for modern AWSX changes.
 - `.agents/skills/awsx-aws-service-validation/SKILL.md` - AWS service fact,
   docs, provider-surface, and regional availability validation.
-- `.claude/skills/` - symlinks to most repo-local `.agents/skills/` entries so
-  Claude Code sees the same skill sources; manual-only launcher skills may use
-  small Claude wrappers for Claude-specific invocation controls.
+- `.claude/skills/` - symlinks to repo-local `.agents/skills/` entries so
+  Claude Code sees the same skill sources.
 - `provider/pkg/schemagen/` - schema generation logic.
 - `provider/cmd/pulumi-resource-awsx/` - provider schema output and embedding.
 - `awsx/` - TypeScript provider implementation + Jest tests.
@@ -60,21 +52,8 @@ Use the focused harness entry points this way:
 - Start issue work with `triage-provider-issue` when ownership or the next
   evidence artifact is unclear. Use `stage-pulumi-provider-repro` when triage
   selects a durable Pulumi repro.
-- Once AWSX ownership is established, use
-  `.agents/skills/awsx-issue-planning/SKILL.md` when a nontrivial issue still
-  has unsettled scope, API shape, compatibility, or spec needs. Produce the
-  planning brief and stop by default; do not let the same session self-approve
-  implementation unless the prompt explicitly asks to proceed after planning
-  without a maintainer review checkpoint.
-- Use `.agents/skills/awsx-start-issue-planning-session/SKILL.md` and
-  `.agents/skills/awsx-implement-approved-plan/SKILL.md` only when explicitly
-  invoked as session launchers. They are control-flow wrappers around the
-  tactical AWSX skills, not ambient guidance.
 - Treat prior rollout summaries, memories, or old worktree diffs for the same
   issue as historical attempts, not accepted design guidance.
-- `.agents/skills/awsx-issue-planning/SKILL.md` applies before editing when a
-  nontrivial issue needs scope, API-shape, current-usability, compatibility,
-  proof-strategy, or checked-in-spec decisions.
 - `.agents/skills/awsx-component-design/SKILL.md` applies when maintaining existing `awsx/**` component shape (args, outputs, child resources, names, providers, regions, defaults, and `registerOutputs`); route new `awsx-next/**` components to `component-abstractions` and `awsx-next/AGENTS.md`.
 - `.agents/skills/awsx-breaking-change-evaluation/SKILL.md` applies when a change may affect existing users: schema or generated SDK surface, child identity, aliases, defaults, provider/region behavior, or upgrade previews.
 - `.agents/skills/awsx-test-authoring/SKILL.md` applies when choosing or writing proof: Jest mocks, schema/SDK checks, provider-upgrade tests, targeted acceptance tests, and assertion quality.
