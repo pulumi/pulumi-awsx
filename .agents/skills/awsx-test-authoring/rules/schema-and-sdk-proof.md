@@ -55,12 +55,11 @@ Use the schema source and generated outputs as evidence:
   `provider/pkg/schemagen/next.go`, public arg, output, or doc changes still
   require `make schema && make generate` and `schema-tools compare` against
   `provider/cmd/pulumi-resource-awsx/schema.json`.
-- For Go-generated `awsx/**` schema under `provider/pkg/schemagen/**` (and the
-  merge in `provider/pkg/schemagen/next.go`), the repo currently has no focused
-  unit tests under `provider/pkg/schemagen/**`. Until that changes, schema
-  evidence is regeneration plus schema/SDK diff review. Treat this as review
-  evidence, not an executable regression net; add a focused schemagen test when
-  the generator bug is narrow and repeatable.
+- Under `provider/pkg/schemagen/**`, `provider/pkg/schemagen/next_test.go`
+  (`TestNormalizeNextComponents`) covers the `awsx-next` merge normalization in
+  `next.go`. The rest of `provider/pkg/schemagen/**` still relies on
+  regeneration plus schema/SDK diff review rather than unit tests; add a focused
+  schemagen test when a generator bug is narrow and repeatable.
 - Use `$awsx-breaking-change-evaluation` for the `schema-tools` command shape
   and category interpretation.
 - Schema diffs are necessary but not sufficient: still check component behavior

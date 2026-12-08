@@ -143,7 +143,7 @@ it("creates repository children with expected names and inputs", async () => {
   that must be preserved until compatibility review says otherwise.
 - For `awsx-next/**`, treat preview-unknown tests as a first-class pattern. See
   `awsx-next/tests/ecs/taskDefinition.preview.test.ts` and
-  `awsx-next/tests/ecs/serviceLoadBalancer.preview.test.ts` for testing deferred
+  `awsx-next/tests/ecs/fargate/serviceLoadBalancer.preview.test.ts` for testing deferred
   reads, known-versus-unknown input readiness, and synchronous declaration of
   routing, ingress, and IAM resources.
 - For `awsx-next/**` components that combine `@pulumi/aws` and

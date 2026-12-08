@@ -22,7 +22,7 @@ Pulumi AWSX provider/component library. TypeScript implementations live in `awsx
 - `.agents/skills/awsx-breaking-change-evaluation/SKILL.md` - compatibility
   and schema public-surface review workflow.
 - `.agents/skills/awsx-test-authoring/SKILL.md` - test-selection and assertion
-  guidance for modern AWSX changes.
+  guidance for `awsx/**` and `awsx-next/**` changes.
 - `.agents/skills/awsx-aws-service-validation/SKILL.md` - AWS service fact,
   docs, provider-surface, and regional availability validation.
 - `.claude/skills/` - symlinks to repo-local `.agents/skills/` entries so
@@ -57,7 +57,7 @@ Use the focused harness entry points this way:
 - `.agents/skills/awsx-component-design/SKILL.md` applies when maintaining existing `awsx/**` component shape (args, outputs, child resources, names, providers, regions, defaults, and `registerOutputs`); route new `awsx-next/**` components to `component-abstractions` and `awsx-next/AGENTS.md`.
 - `.agents/skills/awsx-breaking-change-evaluation/SKILL.md` applies when a change may affect existing users: schema or generated SDK surface, child identity, aliases, defaults, provider/region behavior, or upgrade previews.
 - `.agents/skills/awsx-test-authoring/SKILL.md` applies when choosing or writing proof: Jest mocks, schema/SDK checks, provider-upgrade tests, targeted acceptance tests, and assertion quality.
-- `.agents/skills/awsx-aws-service-validation/SKILL.md` applies when a change depends on AWS service behavior, API or CloudFormation constraints, regional availability, or disagreement between AWS docs and `@pulumi/aws`.
+- `.agents/skills/awsx-aws-service-validation/SKILL.md` applies when a change depends on AWS service behavior, API or CloudFormation constraints, regional availability, or disagreement between AWS docs and `@pulumi/aws` or `@pulumi/aws-native`.
 - `docs/ai-harness/testing.md` is the human-readable overview for AWSX test choices; prefer the test-authoring skill for tactical rule-by-rule guidance.
 Known remaining harness gaps: final abstraction admission rules, component
 invariant audit for parentage/`registerOutputs`/region propagation, and modern
