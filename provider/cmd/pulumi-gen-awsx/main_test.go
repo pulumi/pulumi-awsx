@@ -66,13 +66,13 @@ func TestEnrichComponentDocs(t *testing.T) {
 		"awsx:ecs:FargateService": {},
 	}}
 	// Missing integration must fail rather than silently skip authored docs.
-	if err := enrichComponentDocs(&spec, root); err == nil ||
+	if err := buildDocs(&spec, root, ""); err == nil ||
 		!strings.Contains(err.Error(), "awsx:ecs:Typo") {
 		t.Fatalf("expected missing component error, got %v", err)
 	}
 	spec.Resources["awsx:ecs:Service"] = schema.ResourceSpec{}
 	// A misspelled file must still fail when the ECS module exists.
-	if err := enrichComponentDocs(&spec, root); err == nil ||
+	if err := buildDocs(&spec, root, ""); err == nil ||
 		!strings.Contains(err.Error(), "awsx:ecs:Typo") {
 		t.Fatalf("expected strict docs validation during generation, got %v", err)
 	}

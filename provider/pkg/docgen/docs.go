@@ -16,10 +16,18 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/hashicorp/hcl/v2"
 	"github.com/pgavlin/goldmark"
 	"github.com/pgavlin/goldmark/ast"
 	"github.com/pgavlin/goldmark/text"
 
+	dotnetgen "github.com/pulumi/pulumi-dotnet/pulumi-language-dotnet/v3/codegen"
+	javagen "github.com/pulumi/pulumi-java/pkg/codegen/java"
+	gogen "github.com/pulumi/pulumi/pkg/v3/codegen/go"
+	hclsyntax "github.com/pulumi/pulumi/pkg/v3/codegen/hcl2/syntax"
+	nodegen "github.com/pulumi/pulumi/pkg/v3/codegen/nodejs"
+	"github.com/pulumi/pulumi/pkg/v3/codegen/pcl"
+	pygen "github.com/pulumi/pulumi/pkg/v3/codegen/python"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
 	pkghost "github.com/pulumi/pulumi/pkg/v3/host"
 	"github.com/pulumi/pulumi/pkg/v3/resource/plugin"
@@ -93,106 +101,185 @@ func Discover(packageName, docsDir string) (map[string]string, error) {
 // Enrich applies discovered documentation to a schema in memory. Unknown resource
 // tokens are errors, so misspelled paths cannot silently omit documentation.
 func Enrich(spec *schema.PackageSpec, docsDir string) error {
-	resources, err := Discover(spec.Name, docsDir)
+	resources, err := discoverValidated(spec, docsDir)
+	if err != nil || len(resources) == 0 {
+		return err
+	}
+	converter, err := newExampleConverter(spec)
 	if err != nil {
 		return err
 	}
+	defer converter.Close()
+	return converter.enrich(spec, resources)
+}
+
+// Build enriches component docs on spec and writes generated registry landing
+// pages in one shared converter session.
+func Build(spec *schema.PackageSpec, componentDocsDir, landingSourceDir, landingOutDir string) error {
+	resources, err := discoverValidated(spec, componentDocsDir)
+	if err != nil {
+		return err
+	}
+	entries, pages, err := readLandingPages(landingSourceDir)
+	if err != nil {
+		return err
+	}
+	if len(resources) == 0 && len(pages) == 0 {
+		return nil
+	}
+	converter, err := newExampleConverter(spec)
+	if err != nil {
+		return err
+	}
+	defer converter.Close()
+	if len(resources) > 0 {
+		if err := converter.enrich(spec, resources); err != nil {
+			return err
+		}
+	}
+	if len(pages) > 0 {
+		err := renderAndWriteLandingPages(
+			entries, pages, landingSourceDir, landingOutDir, converter.convertString,
+		)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func discoverValidated(spec *schema.PackageSpec, docsDir string) (map[string]string, error) {
+	resources, err := Discover(spec.Name, docsDir)
+	if err != nil {
+		return nil, err
+	}
 	for token := range resources {
 		if _, ok := spec.Resources[token]; !ok {
-			return fmt.Errorf("documented resource %q is absent from the local schema", token)
+			return nil, fmt.Errorf("documented resource %q is absent from the local schema", token)
 		}
 	}
-	if len(resources) == 0 {
-		return nil
-	}
-	return withExampleConverter(spec, func(generate func(docExample) (string, error)) error {
-		tokens := make([]string, 0, len(resources))
-		for token := range resources {
-			tokens = append(tokens, token)
-		}
-		sort.Strings(tokens)
-		for _, token := range tokens {
-			fmt.Fprintf(os.Stderr, "Building component documentation %s\n", resources[token])
-			markdown, err := os.ReadFile(resources[token])
-			if err != nil {
-				return err
-			}
-			rendered, err := renderExampleFences(string(markdown), func(source, fixture string) (string, error) {
-				example, err := prepareExample(source, fixture, filepath.Dir(resources[token]))
-				if err != nil {
-					return "", err
-				}
-				return generate(example)
-			})
-			if err != nil {
-				return fmt.Errorf("%s: %w", resources[token], err)
-			}
-			resource := spec.Resources[token]
-			resource.Description = rendered
-			spec.Resources[token] = resource
-		}
-		return nil
-	})
+	return resources, nil
 }
 
-// withConverter shares a local-schema loader and caches converted programs across
-// the Markdown files in one build. Conversion and publication rendering stay separate.
-func withConverter(spec *schema.PackageSpec, render func(func(string) (string, error)) error) error {
-	return withExampleConverter(spec, func(generate func(docExample) (string, error)) error {
-		return render(func(source string) (string, error) {
-			return generate(docExample{program: source, display: source})
+func (c *exampleConverter) enrich(spec *schema.PackageSpec, resources map[string]string) error {
+	tokens := make([]string, 0, len(resources))
+	for token := range resources {
+		tokens = append(tokens, token)
+	}
+	sort.Strings(tokens)
+	for _, token := range tokens {
+		fmt.Fprintf(os.Stderr, "Building component documentation %s\n", resources[token])
+		markdown, err := os.ReadFile(resources[token])
+		if err != nil {
+			return err
+		}
+		rendered, err := renderExampleFences(string(markdown), func(source, fixture string) (string, error) {
+			example, err := prepareExample(source, fixture, filepath.Dir(resources[token]))
+			if err != nil {
+				return "", err
+			}
+			return c.convert(example)
 		})
-	})
+		if err != nil {
+			return fmt.Errorf("%s: %w", resources[token], err)
+		}
+		resource := spec.Resources[token]
+		resource.Description = rendered
+		spec.Resources[token] = resource
+	}
+	return nil
 }
 
-func withExampleConverter(spec *schema.PackageSpec, render func(func(docExample) (string, error)) error) error {
+type exampleConverter struct {
+	host      plugin.Host
+	pctx      *plugin.Context
+	loader    *localLoader
+	pclCache  *pcl.PackageCache
+	server    *plugin.GrpcServer
+	converter plugin.Converter
+	cache     map[string]string
+}
+
+func newExampleConverter(spec *schema.PackageSpec) (*exampleConverter, error) {
 	ctx := context.Background()
 	sink := diag.DefaultSink(os.Stderr, os.Stderr, diag.FormatOptions{Color: colors.Never})
 	host, err := pkghost.New(ctx, sink, sink, nil, nil, schema.NewLoaderServerFromContext, nil, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	defer host.Close()
 	cwd, err := os.Getwd()
 	if err != nil {
-		return err
+		_ = host.Close()
+		return nil, err
 	}
 	pctx, err := plugin.NewContext(ctx, sink, sink, host, nil, cwd, nil, false, nil, nil)
 	if err != nil {
-		return err
+		_ = host.Close()
+		return nil, err
 	}
-	defer pctx.Close()
 	fallback := schema.NewPluginLoader(pctx)
 	loader, err := newLocalLoader(spec, fallback)
 	if err != nil {
-		return fmt.Errorf("prepare local schema: %w", err)
+		_ = pctx.Close()
+		_ = host.Close()
+		return nil, fmt.Errorf("prepare local schema: %w", err)
 	}
 	server, err := plugin.NewServer(pctx, schema.LoaderRegistration(schema.NewLoaderServer(loader)))
 	if err != nil {
-		return err
+		_ = pctx.Close()
+		_ = host.Close()
+		return nil, err
 	}
-	defer server.Close()
 	converter, err := plugin.NewConverter(pctx, "yaml", nil)
 	if err != nil {
-		return fmt.Errorf("load YAML converter, install with 'pulumi plugin install converter yaml': %w", err)
+		_ = server.Close()
+		_ = pctx.Close()
+		_ = host.Close()
+		return nil, fmt.Errorf("load YAML converter, install with 'pulumi plugin install converter yaml': %w", err)
 	}
-	defer converter.Close()
+	return &exampleConverter{
+		host:      host,
+		pctx:      pctx,
+		loader:    loader,
+		pclCache:  pcl.NewPackageCache(),
+		server:    server,
+		converter: converter,
+		cache:     map[string]string{},
+	}, nil
+}
 
-	cache := map[string]string{}
-	return render(func(example docExample) (string, error) {
-		key, err := json.Marshal(example.cacheKey())
-		if err != nil {
-			return "", err
-		}
-		if value, ok := cache[string(key)]; ok {
-			return value, nil
-		}
-		value, err := convertExample(pctx, converter, server.Addr(), example)
-		if err == nil {
-			cache[string(key)] = value
-		}
-		return value, err
-	})
+func (c *exampleConverter) Close() {
+	if c.converter != nil {
+		_ = c.converter.Close()
+	}
+	if c.server != nil {
+		_ = c.server.Close()
+	}
+	if c.pctx != nil {
+		_ = c.pctx.Close()
+	}
+	if c.host != nil {
+		_ = c.host.Close()
+	}
+}
+
+func (c *exampleConverter) convertString(source string) (string, error) {
+	return c.convert(docExample{program: source, display: source})
+}
+
+func (c *exampleConverter) convert(example docExample) (string, error) {
+	key, err := json.Marshal(example.cacheKey())
+	if err != nil {
+		return "", err
+	}
+	if value, ok := c.cache[string(key)]; ok {
+		return value, nil
+	}
+	value, err := convertExample(c.pctx, c.converter, c.server.Addr(), c.loader, c.pclCache, example)
+	if err == nil {
+		c.cache[string(key)] = value
+	}
+	return value, err
 }
 
 // renderExamples converts annotated YAML fences, leaving ordinary code blocks alone.
@@ -277,6 +364,8 @@ func convertExample(
 	pctx *plugin.Context,
 	converter plugin.Converter,
 	loaderTarget string,
+	loader schema.ReferenceLoader,
+	pclCache *pcl.PackageCache,
 	example docExample,
 ) (string, error) {
 	temp, err := os.MkdirTemp("", "awsx-docs-")
@@ -346,7 +435,7 @@ func convertExample(
 	result.WriteString(beginChooser + "\n\n")
 	for _, language := range languages {
 		fmt.Fprintf(os.Stderr, "Generating %s documentation example\n", language.fence)
-		files, err := generateLanguage(pctx, program, loaderTarget, language.runtime)
+		files, err := generateLanguage(loader, pclCache, program, language.runtime)
 		if err != nil {
 			return "", fmt.Errorf("generate %s: %w", language.fence, err)
 		}
@@ -377,30 +466,69 @@ func convertExample(
 	return result.String(), nil
 }
 
-// generateLanguage bypasses Host.LanguageRuntime's process cache. A fresh process
-// per invocation bounds the lifetime of code generators' package-graph caches,
-// including Go's global cache keyed by schema object identity.
+// generateLanguage binds PCL and generates code in-process against the shared
+// localLoader. Binding per language keeps in-place PCL mutations isolated while
+// sharing one parsed dependency schema graph across the entire docs build.
 func generateLanguage(
-	pctx *plugin.Context,
+	loader schema.ReferenceLoader,
+	pclCache *pcl.PackageCache,
 	program map[string]string,
-	loaderTarget, language string,
-) (files map[string][]byte, err error) {
-	runtime, err := plugin.NewLanguageRuntime(pctx.Host, pctx, language, pctx.Pwd)
-	if err != nil {
-		return nil, err
+	language string,
+) (map[string][]byte, error) {
+	parser := hclsyntax.NewParser()
+	names := make([]string, 0, len(program))
+	for name := range program {
+		names = append(names, name)
 	}
-	// Close on both RPC and diagnostic failures, not just successful generation.
-	defer func() {
-		if closeErr := runtime.Close(); closeErr != nil {
-			err = errors.Join(err, fmt.Errorf("close %s generator: %w", language, closeErr))
+	sort.Strings(names)
+	for _, name := range names {
+		if err := parser.ParseFile(strings.NewReader(program[name]), name); err != nil {
+			return nil, err
 		}
-	}()
-	files, diagnostics, err := runtime.GenerateProgram(pctx.Request(), program, loaderTarget, pctx.MapperAddr(), true)
+		if parser.Diagnostics.HasErrors() {
+			return nil, fmt.Errorf("%s", parser.Diagnostics.Error())
+		}
+	}
+
+	var bindOptions []pcl.BindOption
+	if pclCache != nil {
+		bindOptions = append(bindOptions, pcl.Cache(pclCache))
+	}
+	if language != "dotnet" {
+		bindOptions = append(bindOptions, pcl.PreferOutputVersionedInvokes)
+	}
+	boundProgram, bindDiags, err := pcl.BindProgram(parser.Files, loader, bindOptions...)
 	if err != nil {
 		return nil, err
 	}
-	if diagnostics.HasErrors() {
-		return nil, fmt.Errorf("%v", diagnostics)
+	if bindDiags.HasErrors() {
+		return nil, fmt.Errorf("%s", bindDiags.Error())
+	}
+	if boundProgram == nil {
+		return nil, errors.New("internal error: bound program was nil")
+	}
+
+	var files map[string][]byte
+	var genDiags hcl.Diagnostics
+	switch language {
+	case "nodejs":
+		files, genDiags, err = nodegen.GenerateProgram(boundProgram)
+	case "python":
+		files, genDiags, err = pygen.GenerateProgram(boundProgram)
+	case "go":
+		files, genDiags, err = gogen.GenerateProgram(boundProgram)
+	case "dotnet":
+		files, genDiags, err = dotnetgen.GenerateProgram(boundProgram)
+	case "java":
+		files, genDiags, err = javagen.GenerateProgram(boundProgram)
+	default:
+		return nil, fmt.Errorf("unsupported language %q", language)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if genDiags.HasErrors() {
+		return nil, fmt.Errorf("%s", genDiags.Error())
 	}
 	return files, nil
 }

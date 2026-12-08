@@ -942,8 +942,8 @@ public class App {
 
     public static void stack(Context ctx) {
         var vpc = new Vpc("vpc", VpcArgs.builder()
-            .subnetStrategy(com.pulumi.awsx.ec2.enums.SubnetAllocationStrategy.)
-            .subnetNameTagStrategy(com.pulumi.awsx.ec2.enums.SubnetNameTagStrategy.)
+            .subnetStrategy(com.pulumi.awsx.ec2.enums.SubnetAllocationStrategy.AutoMerge)
+            .subnetNameTagStrategy(com.pulumi.awsx.ec2.enums.SubnetNameTagStrategy.AvailabilityZone)
             .build());
 
         var frontend = new SecurityGroup("frontend", SecurityGroupArgs.builder()
