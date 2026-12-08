@@ -22,6 +22,9 @@ on:
       version:
         description: "Provider version being built"
         value: ${{ jobs.prerequisites.outputs.version }}
+      is_latest:
+        description: "Whether the provider version being built is the highest stable version ('true' or 'false')"
+        value: ${{ jobs.prerequisites.outputs.is_latest }}
 
 env:
   AWS_REGION: us-west-2
@@ -43,6 +46,7 @@ jobs:
       id-token: write # For ESC secrets.
     outputs:
       version: ${{ steps.provider-version.outputs.version }}
+      is_latest: ${{ steps.provider-version.outputs.is-latest }}
     steps:
     - name: Checkout Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +72,7 @@ jobs:
         app-id: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_APP_ID }}
         private-key: ${{ steps.esc-secrets.outputs.PULUMI_PROVIDER_AUTOMATION_PRIVATE_KEY }}
         owner: ${{ github.repository_owner }}
-    - uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
+    - uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
       id: provider-version
       with:
         major-version: 3
