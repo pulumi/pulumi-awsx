@@ -14,6 +14,7 @@ import (
 	"github.com/blang/semver"
 
 	"github.com/pulumi/pulumi-terraform-bridge/v3/pkg/tfgen/schemafilter"
+	"github.com/pulumi/pulumi/pkg/v3/codegen/pcl"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
 )
 
@@ -250,5 +251,77 @@ func TestBuildDocs(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "bad.json")); !os.IsNotExist(err) {
 		t.Fatal("failed build wrote an output schema")
+	}
+}
+
+func TestGenerateLanguageInProcess(t *testing.T) {
+	spec := schema.PackageSpec{
+		Name:    "docsfixture",
+		Version: "1.0.0",
+		Language: map[string]schema.RawMessage{
+			"go":   schema.RawMessage(`{"importBasePath":"example.com/docsfixture/sdk/go/docsfixture"}`),
+			"java": schema.RawMessage(`{"basePackage":"com.pulumi"}`),
+		},
+		Resources: map[string]schema.ResourceSpec{
+			"docsfixture:index:Widget": {
+				InputProperties: map[string]schema.PropertySpec{
+					"message": {TypeSpec: schema.TypeSpec{Type: "string"}},
+				},
+				RequiredInputs: []string{"message"},
+				ObjectTypeSpec: schema.ObjectTypeSpec{
+					Properties: map[string]schema.PropertySpec{
+						"message": {TypeSpec: schema.TypeSpec{Type: "string"}},
+					},
+				},
+			},
+		},
+	}
+	loader, err := newLocalLoader(&spec, &rawOnlyLoader{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := map[string]string{
+		"main.pp": `resource "widget" "docsfixture:index:Widget" {
+  message = "hello-docs"
+}
+output "message" {
+  value = widget.message
+}
+`,
+	}
+	expectedSnippets := map[string]string{
+		"nodejs": "docsfixture.Widget",
+		"python": "docsfixture.Widget",
+		"go":     "docsfixture.NewWidget",
+		"dotnet": "Docsfixture.Widget",
+		"java":   "new Widget(",
+	}
+	pclCache := pcl.NewPackageCache()
+	for _, language := range languages {
+		files, err := generateLanguage(loader, pclCache, program, language.runtime)
+		if err != nil {
+			t.Fatalf("%s generateLanguage failed: %v", language.runtime, err)
+		}
+		if len(files) == 0 {
+			t.Fatalf("%s generated no files", language.runtime)
+		}
+		var combined strings.Builder
+		for _, contents := range files {
+			combined.Write(contents)
+		}
+		want := expectedSnippets[language.runtime]
+		if !strings.Contains(combined.String(), want) {
+			t.Fatalf("%s output missing %q:\n%s", language.runtime, want, combined.String())
+		}
+	}
+	badProgram := map[string]string{
+		"main.pp": `resource "widget" "docsfixture:index:Widget" {
+  message     = "hello-docs"
+  nonexistent = "invalid"
+}
+`,
+	}
+	if _, err := generateLanguage(loader, pclCache, badProgram, "nodejs"); err == nil {
+		t.Fatal("expected generateLanguage to fail on invalid input property")
 	}
 }

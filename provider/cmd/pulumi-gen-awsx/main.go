@@ -132,13 +132,7 @@ func rootCmd() *cobra.Command {
 func generate(language Language, cwd, outDir, docsOutDir string) error {
 	if language == Schema {
 		pkgSpec := gen.GenerateSchema(filepath.Join(cwd, packageDir))
-		if err := enrichComponentDocs(&pkgSpec, cwd); err != nil {
-			return err
-		}
-		if docsOutDir == "" {
-			docsOutDir = filepath.Join(cwd, "docs")
-		}
-		if err := docgen.GenerateLandingPagesTo(&pkgSpec, filepath.Join(cwd, "docs", "source"), docsOutDir); err != nil {
+		if err := buildDocs(&pkgSpec, cwd, docsOutDir); err != nil {
 			return err
 		}
 		return writePulumiSchema(pkgSpec, outDir)
@@ -194,8 +188,16 @@ func generate(language Language, cwd, outDir, docsOutDir string) error {
 	}
 }
 
-func enrichComponentDocs(spec *schema.PackageSpec, root string) error {
-	return docgen.Enrich(spec, filepath.Join(root, "awsx-next", "docs"))
+func buildDocs(spec *schema.PackageSpec, root, docsOutDir string) error {
+	if docsOutDir == "" {
+		docsOutDir = filepath.Join(root, "docs")
+	}
+	return docgen.Build(
+		spec,
+		filepath.Join(root, "awsx-next", "docs"),
+		filepath.Join(root, "docs", "source"),
+		docsOutDir,
+	)
 }
 
 func filterSchema(pkgSpec schema.PackageSpec, version string, language Language) (schema.PackageSpec, []byte, error) {

@@ -201,12 +201,25 @@ func GenerateLandingPages(spec *schema.PackageSpec, root string) error {
 
 // GenerateLandingPagesTo writes landing pages outside the checkout for previews.
 func GenerateLandingPagesTo(spec *schema.PackageSpec, sourceDir, outDir string) error {
-	entries, err := os.ReadDir(sourceDir)
-	if os.IsNotExist(err) {
-		return nil
+	entries, pages, err := readLandingPages(sourceDir)
+	if err != nil || len(pages) == 0 {
+		return err
 	}
+	converter, err := newExampleConverter(spec)
 	if err != nil {
 		return err
+	}
+	defer converter.Close()
+	return renderAndWriteLandingPages(entries, pages, sourceDir, outDir, converter.convertString)
+}
+
+func readLandingPages(sourceDir string) ([]os.DirEntry, map[string]string, error) {
+	entries, err := os.ReadDir(sourceDir)
+	if os.IsNotExist(err) {
+		return nil, nil, nil
+	}
+	if err != nil {
+		return nil, nil, err
 	}
 	pages := map[string]string{}
 	for _, entry := range entries {
@@ -215,39 +228,39 @@ func GenerateLandingPagesTo(spec *schema.PackageSpec, sourceDir, outDir string) 
 		}
 		name := entry.Name()
 		if name != "_index.md" && name != "installation-configuration.md" {
-			return fmt.Errorf("unsupported registry landing-page source %q", name)
+			return nil, nil, fmt.Errorf("unsupported registry landing-page source %q", name)
 		}
 		source, err := os.ReadFile(filepath.Join(sourceDir, name))
 		if err != nil {
-			return err
+			return nil, nil, err
 		}
 		pages[name] = string(source)
 	}
-	if len(pages) == 0 {
-		return nil
-	}
-	err = withConverter(spec, func(generate func(string) (string, error)) error {
-		// ReadDir returns filenames in sorted order. Use that order for diagnostics
-		// and output rather than iterating maps.
-		for _, entry := range entries {
-			source, ok := pages[entry.Name()]
-			if !ok {
-				continue
-			}
-			rendered, err := renderLandingMarkdown(source, generate)
-			if err != nil {
-				return fmt.Errorf("%s: %w", filepath.Join(sourceDir, entry.Name()), err)
-			}
-			page, err := generatedLandingPage(entry.Name(), rendered)
-			if err != nil {
-				return err
-			}
-			pages[entry.Name()] = page
+	return entries, pages, nil
+}
+
+func renderAndWriteLandingPages(
+	entries []os.DirEntry,
+	pages map[string]string,
+	sourceDir, outDir string,
+	generate func(string) (string, error),
+) error {
+	// ReadDir returns filenames in sorted order. Use that order for diagnostics
+	// and output rather than iterating maps.
+	for _, entry := range entries {
+		source, ok := pages[entry.Name()]
+		if !ok {
+			continue
 		}
-		return nil
-	})
-	if err != nil {
-		return err
+		rendered, err := renderLandingMarkdown(source, generate)
+		if err != nil {
+			return fmt.Errorf("%s: %w", filepath.Join(sourceDir, entry.Name()), err)
+		}
+		page, err := generatedLandingPage(entry.Name(), rendered)
+		if err != nil {
+			return err
+		}
+		pages[entry.Name()] = page
 	}
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
