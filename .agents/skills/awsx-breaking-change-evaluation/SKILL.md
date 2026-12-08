@@ -9,8 +9,9 @@ Use this skill to evaluate whether an AWSX change is compatibility-sensitive or
 breaking for existing users.
 
 This skill is for risk classification and required evidence. For component shape
-guidance, use `$awsx-component-design`. For proof strategy, use
-`$awsx-test-authoring`.
+guidance, use `component-abstractions` and `awsx-next/AGENTS.md` for
+`awsx-next/**`, or `$awsx-component-design` for existing `awsx/**` maintenance.
+For proof strategy, use `$awsx-test-authoring`.
 
 ## Rule Index
 
