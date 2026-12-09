@@ -5,6 +5,6 @@
     },
     "dependencies": {
         "@pulumi/awsx": "latest",
-        "@pulumi/pulumi": "3.279.0"
+        "@pulumi/pulumi": "3.280.0"
     }
 }
