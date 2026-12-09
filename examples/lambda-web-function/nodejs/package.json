@@ -3,7 +3,7 @@
   "private": true,
   "dependencies": {
     "@pulumi/awsx": "3.16.0",
-    "@pulumi/pulumi": "3.279.0"
+    "@pulumi/pulumi": "3.280.0"
   },
   "devDependencies": {
     "@types/node": "^24",
