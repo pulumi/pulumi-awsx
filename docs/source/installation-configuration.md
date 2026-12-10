@@ -18,13 +18,13 @@ The AWSx provider is available as a package in all Pulumi languages:
 
 * JavaScript/TypeScript: [`@pulumi/awsx`](https://www.npmjs.com/package/@pulumi/awsx)
 * Python: [`pulumi-awsx`](https://pypi.org/project/pulumi-awsx/)
-* Go: [`github.com/pulumi/pulumi-awsx/sdk/v2/go/awsx`](https://pkg.go.dev/github.com/pulumi/pulumi-awsx/sdk/v2)
+* Go: [`github.com/pulumi/pulumi-awsx/sdk/v3/go/awsx`](https://pkg.go.dev/github.com/pulumi/pulumi-awsx/sdk/v3/go/awsx)
 * .NET: [`Pulumi.Awsx`](https://www.nuget.org/packages/Pulumi.Awsx)
 * Java: [`com.pulumi/awsx`](https://central.sonatype.com/artifact/com.pulumi/awsx)
 
 ## Setup
 
-To provision resources with the Pulumi AWSx provider, you need to have AWS credentials. You can use the instructions on if you plan to use AWS credentials from a shared credentials file (which the AWS CLI usually manages for you) or from an environment variable. For other credential options, see the [AWS documentation](https://docs.aws.amazon.com/sdk-for-go/v1/developer-guide/configuring-sdk.html).
+To provision resources with the Pulumi AWSx provider, you need to have AWS credentials. See the [AWS provider's Install & config page](/registry/packages/aws/installation-configuration/) for shared credentials files, environment variables, and other supported credential options.
 
 Your AWS credentials are never sent to pulumi.com. Pulumi uses the AWS SDK and the credentials in your environment to authenticate requests from your computer to AWS.
 
@@ -132,4 +132,4 @@ As an optional step, if you have multiple AWS profiles set up, you can specify a
 
 ### Configuration
 
-The configuration options available for this provider  mirror those of the [Pulumi AWS Provider](https://github.com/pulumi/pulumi-aws#configuration)
+The configuration options available for this provider mirror those of the [Pulumi AWS Provider](/registry/packages/aws/installation-configuration/)
