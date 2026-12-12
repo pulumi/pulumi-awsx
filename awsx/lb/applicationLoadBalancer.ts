@@ -199,11 +199,7 @@ function getDefaultProtocol(
 ): { port: pulumi.Input<number>; protocol: pulumi.Input<string> } | undefined {
   let { listener } = args;
   if (args.listeners) {
-    if (args.listeners.length !== 1) {
-      listener = args.listeners[0];
-    } else {
-      return undefined;
-    }
+    listener = args.listeners[0];
   }
   return getListenerProtocol(listener, args.defaultTargetGroupPort);
 }
