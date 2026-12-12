@@ -108,3 +108,47 @@ describe("FargateService capacity provider configuration", () => {
     );
   });
 });
+
+describe("FargateService region propagation", () => {
+  it("passes top-level region to default VPC lookups and the default security group", async () => {
+    const invokes: pulumi.runtime.MockCallArgs[] = [];
+    const securityGroups: pulumi.runtime.MockResourceArgs[] = [];
+    pulumi.runtime.setMocks({
+      newResource(args) {
+        if (args.type === "aws:ec2/securityGroup:SecurityGroup") {
+          securityGroups.push(args);
+        }
+        if (args.type === "aws:ecs/service:Service") {
+          serviceResources.push(args);
+        }
+        return { id: `${args.name}-id`, state: args.inputs };
+      },
+      call(args) {
+        invokes.push(args);
+        if (args.token === "aws:ec2/getVpc:getVpc") {
+          return { id: "vpc-1" };
+        }
+        if (args.token === "aws:ec2/getSubnets:getSubnets") {
+          return { ids: ["subnet-1"] };
+        }
+        if (args.token === "aws:ec2/getSubnet:getSubnet") {
+          return { id: "subnet-1", mapPublicIpOnLaunch: false };
+        }
+        return args.inputs;
+      },
+    });
+
+    const service = new FargateService("region-fargate", {
+      cluster: "cluster-arn",
+      region: "us-west-2",
+      taskDefinition: "task-definition-arn",
+    });
+    await promiseOf(service.service.id);
+
+    const vpcLookup = invokes.find((i) => i.token === "aws:ec2/getVpc:getVpc");
+    expect(vpcLookup?.inputs.region).toBe("us-west-2");
+    expect(securityGroups).toHaveLength(1);
+    expect(securityGroups[0].inputs.region).toBe("us-west-2");
+    expect(ecsServiceInputs().region).toBe("us-west-2");
+  });
+});

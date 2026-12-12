@@ -47,9 +47,16 @@ export class FargateService extends schema.FargateService {
     let taskDefinitionIdentifier = args.taskDefinition;
     let taskDefinition: FargateTaskDefinition | undefined;
     if (args.taskDefinitionArgs) {
-      taskDefinition = new FargateTaskDefinition(name, args.taskDefinitionArgs, {
-        parent: this,
-      });
+      taskDefinition = new FargateTaskDefinition(
+        name,
+        {
+          ...args.taskDefinitionArgs,
+          region: args.taskDefinitionArgs.region ?? args.region,
+        },
+        {
+          parent: this,
+        },
+      );
       this.taskDefinition = taskDefinition.taskDefinition;
       taskDefinitionIdentifier = taskDefinition.taskDefinition.arn;
     }
@@ -77,7 +84,7 @@ export class FargateService extends schema.FargateService {
         ...args,
         networkConfiguration:
           args.networkConfiguration ??
-          getDefaultNetworkConfiguration(name, this, args.assignPublicIp),
+          getDefaultNetworkConfiguration(name, this, args.assignPublicIp, args.region),
         cluster: aws.ecs.Cluster.isInstance(args.cluster) ? args.cluster.arn : args.cluster,
         launchType,
         loadBalancers: args.loadBalancers ?? taskDefinition?.loadBalancers,
@@ -97,11 +104,13 @@ function getDefaultNetworkConfiguration(
   name: string,
   parent: pulumi.Resource,
   assignPublicIp?: pulumi.Input<boolean>,
+  region?: pulumi.Input<string>,
 ): aws.types.input.ecs.ServiceNetworkConfiguration {
-  const defaultVpc = pulumi.output(getDefaultVpc({ parent }));
+  const defaultVpc = pulumi.output(getDefaultVpc({ parent }, region));
   const sg = new aws.ec2.SecurityGroup(
     `${name}-sg`,
     {
+      region,
       vpcId: defaultVpc.vpcId,
       ingress: [
         {
