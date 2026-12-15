@@ -21,7 +21,7 @@
         "mocha": "^3.5.0",
         "chai": "^4.2.0",
         "proxyquire": "^2.1.0",
-        "semver": "^6.0.0",
+        "semver": "^7.0.0",
         "js-combinatorics": "^0.5.4"
     },
     "devDependencies": {
