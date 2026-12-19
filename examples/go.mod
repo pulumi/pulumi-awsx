@@ -8,8 +8,8 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.74.4
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.38.0
 	github.com/pulumi/providertest v0.9.0
-	github.com/pulumi/pulumi/pkg/v3 v3.280.0
-	github.com/pulumi/pulumi/sdk/v3 v3.280.0
+	github.com/pulumi/pulumi/pkg/v3 v3.281.0
+	github.com/pulumi/pulumi/sdk/v3 v3.281.0
 	github.com/stretchr/testify v1.12.1
 )
 
