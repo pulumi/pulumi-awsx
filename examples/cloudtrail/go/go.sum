@@ -171,8 +171,8 @@ github.com/pulumi/pulumi-cloud-sdk/go v1.20261217.1432 h1:mOBIYGcrb4I3dVmJ2r2W5m
 github.com/pulumi/pulumi-cloud-sdk/go v1.20261217.1432/go.mod h1:aMwd3130zrFnJzpXi0X+Jd9DidPGT2I5zwGOhqqQ/GA=
 github.com/pulumi/pulumi-docker-build/sdk/go/dockerbuild v0.1.0-alpha.0 h1:41lDJi37JeeR2GRrtMp2xdSvku3o3wgHaTKgpnHo1pg=
 github.com/pulumi/pulumi-docker-build/sdk/go/dockerbuild v0.1.0-alpha.0/go.mod h1:jS8B5CVYmvBcvaYD2T7BM+FZvuUHEp4N7IpWl5Q8dBw=
-github.com/pulumi/pulumi-docker/sdk/v4 v4.11.2 h1:mc9IbrRi1pWSg9HWEFT6EcQ274WnZ97nyP2pmUEvSp4=
-github.com/pulumi/pulumi-docker/sdk/v4 v4.11.2/go.mod h1:gPNbbz+ywFqnRRQMDxQQbMp4nXJIk43QBUj0N+xWXbw=
+github.com/pulumi/pulumi-docker/sdk/v4 v4.5.8 h1:rik9L2SIpsoDenY51MkogR6GWgu/0Sy/XmyQmKWNUqU=
+github.com/pulumi/pulumi-docker/sdk/v4 v4.5.8/go.mod h1:eph7BPNPkEIIK882/Ll4dbeHl5wZEc/UvTcUW0CK1UY=
 github.com/pulumi/pulumi/sdk/v3 v3.280.0 h1:wxyNaNXRfOZpbo2FRNuiKW4MIyE2n9/STZkNLUJ4M2o=
 github.com/pulumi/pulumi/sdk/v3 v3.280.0/go.mod h1:beyB2EV9X1drl6AaJp45NzMTZ7lml5xO2O0gRFe8W8o=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
