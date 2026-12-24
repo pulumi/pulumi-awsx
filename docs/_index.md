@@ -723,13 +723,13 @@ func main() {
 			TaskDefinitionArn: taskDefinition.TaskDefinitionArn,
 			VpcSubnetIds:      vpc2.PrivateSubnetIds,
 			LoadBalancerAttachments: map[string]ecs.ServiceLoadBalancerAttachmentArgs{
-				"app": *ecs.ServiceLoadBalancerAttachmentArgs{
-					Application: *ecs.ApplicationLoadBalancerAttachmentArgs{
+				"app": ecs.ServiceLoadBalancerAttachmentArgs{
+					Application: ecs.ApplicationLoadBalancerAttachmentArgs{
 						ContainerName: "app",
 						ContainerPort: 80,
 						ListenerArn:   listener.Arn,
 						Priority:      10,
-						TargetHealthCheck: *ecs.TargetGroupHealthCheckArgs{
+						TargetHealthCheck: &ecs.TargetGroupHealthCheckArgs{
 							Path: "/health",
 						},
 					},
