@@ -18,9 +18,9 @@
     "test:plugin": "node scripts/check-plugin.mjs"
   },
   "dependencies": {
-    "@pulumi/aws": "7.53.0",
+    "@pulumi/aws": "7.58.0",
     "@pulumi/aws-native": "1.83.1",
-    "@pulumi/pulumi": "3.261.0"
+    "@pulumi/pulumi": "3.283.0"
   },
   "devDependencies": {
     "@babel/core": "^7.17.9",

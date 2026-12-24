@@ -44,6 +44,7 @@ export interface TrailArgs {
     readonly isOrganizationTrail?: pulumi.Input<boolean>;
     readonly kmsKeyId?: pulumi.Input<string>;
     readonly name?: pulumi.Input<string>;
+    readonly recursiveLogging?: pulumi.Input<boolean>;
     readonly region?: pulumi.Input<string>;
     readonly s3Bucket?: RequiredBucketInputs;
     readonly s3KeyPrefix?: pulumi.Input<string>;
