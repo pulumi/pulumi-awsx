@@ -165,8 +165,8 @@ github.com/pulumi/appdash v0.0.0-20231130102222-75f619a67231 h1:vkHw5I/plNdTr435
 github.com/pulumi/appdash v0.0.0-20231130102222-75f619a67231/go.mod h1:murToZ2N9hNJzewjHBgfFdXhZKjY3z5cYC1VXk+lbFE=
 github.com/pulumi/pulumi-aws/sdk/v7 v7.58.0 h1:abEKv9AC/i+HoR8ABcWt+QRlVJG2kAL2dyOE3ZfqREw=
 github.com/pulumi/pulumi-aws/sdk/v7 v7.58.0/go.mod h1:u5tjEU8ZVZ4p0E48fjqaWb9qKtd6PmitvVjUTk3Io8Q=
-github.com/pulumi/pulumi-awsx/sdk/v3 v3.15.0 h1:IXcqm6gDtGblKi5QZR0UW+Dw6wLRDt3auL0wyDr8D4M=
-github.com/pulumi/pulumi-awsx/sdk/v3 v3.15.0/go.mod h1:izCGsD172CdFQaCfwNkVp7/+8rp+lTGV+UYQHfgHltg=
+github.com/pulumi/pulumi-awsx/sdk/v3 v3.17.0 h1:/F6fpOJAmTH+o7CQE2bd7nCNLfEnuug6PduJyGjC2X8=
+github.com/pulumi/pulumi-awsx/sdk/v3 v3.17.0/go.mod h1:izCGsD172CdFQaCfwNkVp7/+8rp+lTGV+UYQHfgHltg=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20261224.0 h1:ApG2PGWOo15tLQbFAnxutOllAG3y+fufukQufaFg1h0=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20261224.0/go.mod h1:aMwd3130zrFnJzpXi0X+Jd9DidPGT2I5zwGOhqqQ/GA=
 github.com/pulumi/pulumi-docker-build/sdk/go/dockerbuild v0.1.0-alpha.0 h1:41lDJi37JeeR2GRrtMp2xdSvku3o3wgHaTKgpnHo1pg=
