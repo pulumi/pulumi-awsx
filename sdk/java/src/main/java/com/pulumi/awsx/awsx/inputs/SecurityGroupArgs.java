@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
  */
 public final class SecurityGroupArgs extends com.pulumi.resources.ResourceArgs {
 
-    public static final SecurityGroupArgs Empty = new SecurityGroupArgs();
+    public static final SecurityGroupArgs Empty = builder().build();
 
     /**
      * Security group description. Defaults to `Managed by Pulumi`. Cannot be `&#34;&#34;`. **NOTE**: This field maps to the AWS `GroupDescription` attribute, for which there is no Update API. If you&#39;d like to classify your security groups in a way that can be updated, use `tags`.
