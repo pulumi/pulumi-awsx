@@ -265,10 +265,10 @@ github.com/pulumi/pulumi-java v1.40.5 h1:nIQnDQRu31a6OxOt54RSutWVnOMBMlI8TmwNs8M
 github.com/pulumi/pulumi-java v1.40.5/go.mod h1:3ljHfLeVFkMNuiWhyh+9ggQtWSgzqnkwo9qdOa0sQV4=
 github.com/pulumi/pulumi-terraform-bridge/v3 v3.116.0 h1:2PWpxcEZHmlUxKk4BHlLMVkw3MHpsY1OQ3X4wIGqExA=
 github.com/pulumi/pulumi-terraform-bridge/v3 v3.116.0/go.mod h1:JFSUy/LtBs5glDWDM4oVoyEleJY+wXJKIrushUd80dw=
-github.com/pulumi/pulumi/pkg/v3 v3.283.0 h1:BeI/YhF0gBSs6EQG5C1oG6CGHdDQUQLb8C5yE3s4xQY=
-github.com/pulumi/pulumi/pkg/v3 v3.283.0/go.mod h1:LwQZ7CVl7oPno7xYe8ZtH7d0arY5GnYWwVbEXlH/aE0=
-github.com/pulumi/pulumi/sdk/v3 v3.283.0 h1:dMhvJz+ClwXqf//NOfGxpV8TJwdm1DDPQD6CiQkhxuQ=
-github.com/pulumi/pulumi/sdk/v3 v3.283.0/go.mod h1:PJREvd4kdD+cf84WZGc/4z31NyEOqnAFrIxb4iOxaKI=
+github.com/pulumi/pulumi/pkg/v3 v3.284.0 h1:u5o08+oJhz7tIarFwfYm0t+Up0vhNy3QtoPssnWHHZs=
+github.com/pulumi/pulumi/pkg/v3 v3.284.0/go.mod h1:INmPq/Ewoxg0qHn06/FjWwVLIu4XLtjk4ZKWJiIPyI4=
+github.com/pulumi/pulumi/sdk/v3 v3.284.0 h1:pzoSdY1O8MOhGaHzZ4vule31ixnU7r0AYokM3uMu3Oc=
+github.com/pulumi/pulumi/sdk/v3 v3.284.0/go.mod h1:YmO8AEhWMwgDwqmPjMCK/GZrGhF80wcXcyjXCxJ4Jqw=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
 github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=
