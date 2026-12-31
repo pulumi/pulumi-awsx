@@ -2,8 +2,8 @@
   "name": "lambda-web-function-nodejs",
   "private": true,
   "dependencies": {
-    "@pulumi/awsx": "3.16.0",
-    "@pulumi/pulumi": "3.283.0"
+    "@pulumi/awsx": "3.17.0",
+    "@pulumi/pulumi": "3.284.0"
   },
   "devDependencies": {
     "@types/node": "^24",
