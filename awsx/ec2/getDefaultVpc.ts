@@ -18,8 +18,14 @@ import * as schema from "../schema-types";
 
 export async function getDefaultVpc(
   opts: pulumi.InvokeOptions,
+  region?: pulumi.Input<string>,
 ): Promise<schema.getDefaultVpcOutputs> {
-  const vpc = await aws.ec2.getVpc({ default: true }, opts);
+  // Invoke arguments must be plain values, so resolve an Input<string> region first.
+  const resolvedRegion =
+    region !== undefined
+      ? await new Promise<string>((resolve) => pulumi.output(region).apply(resolve))
+      : undefined;
+  const vpc = await aws.ec2.getVpc({ default: true, region: resolvedRegion }, opts);
 
   if (vpc === undefined) {
     throw new Error("unable to find default VPC for this region and account");
@@ -28,12 +34,15 @@ export async function getDefaultVpc(
   const subnetIds = aws.ec2.getSubnetsOutput(
     {
       filters: [{ name: "vpc-id", values: [vpc.id] }],
+      region: resolvedRegion,
     },
     opts,
   ).ids;
 
   const subnets = subnetIds.apply((subnetIds) =>
-    pulumi.all(subnetIds.map((id) => aws.ec2.getSubnetOutput({ id }, opts))),
+    pulumi.all(
+      subnetIds.map((id) => aws.ec2.getSubnetOutput({ id, region: resolvedRegion }, opts)),
+    ),
   );
 
   const { publicSubnetIds, privateSubnetIds } = subnets.apply((ss) => {
