@@ -71,7 +71,11 @@ export function requiredLogGroup(
     if (existing.arn) {
       return { logGroupId: makeLogGroupId({ arn: existing.arn }, opts) };
     } else if (existing.name) {
-      const region = existing.region ? pulumi.output(existing.region) : getRegionFromOpts(opts);
+      const region: pulumi.Output<string> = existing.region
+        ? pulumi.output(existing.region)
+        : defaults.region !== undefined
+          ? pulumi.output(defaults.region).apply((r) => r as string)
+          : getRegionFromOpts(opts);
       return {
         logGroupId: makeLogGroupId({ name: existing.name, region }, opts),
       };
@@ -82,7 +86,10 @@ export function requiredLogGroup(
   const args = { ...defaults, ...inputs?.args };
   const logGroupOpts = opts;
   const logGroup = new aws.cloudwatch.LogGroup(name, args, logGroupOpts);
-  const region = getRegion(logGroup);
+  const region: pulumi.Output<string> =
+    args.region !== undefined
+      ? pulumi.output(args.region).apply((r) => r as string)
+      : getRegion(logGroup);
   return {
     logGroup,
     logGroupId: makeLogGroupId({ name: logGroup.name, region }, opts),
