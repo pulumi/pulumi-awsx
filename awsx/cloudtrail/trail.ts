@@ -27,14 +27,25 @@ export class Trail extends schema.Trail {
     });
     super(name, {}, aliasOpts);
 
-    const { bucket, bucketId } = requiredBucket(name, s3Bucket, {}, { parent: this });
+    const { bucket, bucketId } = requiredBucket(
+      name,
+      s3Bucket,
+      { region: args.region },
+      { parent: this },
+    );
     this.bucket = bucket;
-    const policy = createBucketCloudtrailPolicy(name, bucketId, bucket, this);
+    const policy = createBucketCloudtrailPolicy(
+      name,
+      bucketId,
+      bucket,
+      s3Bucket?.args?.region ?? args.region,
+      this,
+    );
 
     const { logGroup, logGroupId } = optionalLogGroup(
       name,
       cloudWatchLogsGroup,
-      {},
+      { region: args.region },
       { parent: this },
     );
     this.logGroup = logGroup;
@@ -103,6 +114,7 @@ function createBucketCloudtrailPolicy(
   name: string,
   bucketId: BucketId,
   bucket: aws.s3.Bucket | undefined,
+  region: pulumi.Input<string> | undefined,
   parent: pulumi.Resource | undefined,
 ) {
   const opts: pulumi.ResourceOptions = { parent: parent };
@@ -114,6 +126,7 @@ function createBucketCloudtrailPolicy(
     {
       bucket: bucketId.name,
       policy: bucketId.arn.apply(defaultCloudTrailPolicy),
+      region,
     },
     opts,
   );
